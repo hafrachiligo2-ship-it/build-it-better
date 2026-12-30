@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All personal content (names, messages, milestones, photos, reasons, letter, music) lives in `src/content/birthday.ts`; scene components in `src/components/birthday/` read from it and hard-code no copy. Why: the owner edits one file.
+- Decorative randomness uses `seeded()` from `src/lib/seed.ts` and renders only after mount. Why: avoids server/client mismatch.

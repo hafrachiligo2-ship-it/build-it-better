@@ -1,23 +1,67 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { useState } from "react";
+import { Finale } from "@/components/birthday/Finale";
+import { Gallery } from "@/components/birthday/Gallery";
+import { Intro } from "@/components/birthday/Intro";
+import { Letter } from "@/components/birthday/Letter";
+import { MusicPlayer } from "@/components/birthday/MusicPlayer";
+import { Petals } from "@/components/birthday/Petals";
+import { Reasons } from "@/components/birthday/Reasons";
+import { Reveal } from "@/components/birthday/Reveal";
+import { Timeline } from "@/components/birthday/Timeline";
+import { birthday } from "@/content/birthday";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const title = `Happy Birthday, ${birthday.wifeName} — A Love Story`;
+const description = "A cinematic birthday love story, made with all my heart.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [opened, setOpened] = useState(false);
+
+  const open = () => {
+    window.scrollTo(0, 0);
+    setOpened(true);
+  };
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-dvh overflow-x-clip bg-background">
+        <Petals />
+        <AnimatePresence mode="wait">
+          {opened ? (
+            <motion.div
+              key="story"
+              initial={{ opacity: 0, scale: 1.06 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Reveal />
+              <Gallery />
+              <Timeline />
+              <Reasons />
+              <Letter />
+              <Finale />
+            </motion.div>
+          ) : (
+            <Intro key="intro" onOpen={open} />
+          )}
+        </AnimatePresence>
+        {opened ? <MusicPlayer /> : null}
+      </main>
+    </MotionConfig>
   );
 }
